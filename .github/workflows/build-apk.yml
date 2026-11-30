@@ -1,0 +1,41 @@
+
+name: Build Dark Wallpaper APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platforms;android-36.1" "platform-tools"
+
+      - name: Extract project
+        run: |
+          unzip -q remix-dark-wallpaper-apk-build.zip -d project
+
+      - name: Build APK
+        run: gradle -p project :app:assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Dark-Wallpaper-APK
+          path: project/app/build/outputs/apk/debug/*.apk
